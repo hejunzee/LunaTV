@@ -443,6 +443,10 @@ function shouldSkipAuth(pathname: string): boolean {
     '/icons/',
     '/logo.png',
     '/screenshot.png',
+    // EdgeOne 部署修复：opennext 处理 middleware 时未正确应用 config.matcher 的
+    // 负向前瞻，导致 /login 等公开页面也被认证拦截并无限重定向回 /login。
+    // 这里显式放行公开页面，与官方 edgeone-build 脚本的 skip-paths 意图一致。
+    '/login', '/register', '/oidc-register', '/warning',
     '/api/telegram/', // Telegram API 端点
     '/api/cache/', // 缓存 API 端点（内部使用，无需认证）
     '/api/client-log', // 客户端日志收集端点（无需认证）
