@@ -274,24 +274,14 @@ function injectLayoutAuthCheck() {
   }
 
   const authCheck = `
-  // EdgeOne SSR auth guard
+  // EdgeOne SSR auth guard (兼容修复)
+  // 原实现在 EdgeOne opennext 环境下无法通过 x-pathname/x-invoke-path 获取
+  // 当前路径，导致所有页面（含 /login）被误判为 '/' 并重定向到
+  // /login?redirect=%2F，而 /login 自身再次触发 => 无限重定向。
+  // 认证已由 edge middleware (proxy.ts) 负责，且已放行 /login 等公开页面，
+  // 因此 SSR 层不再做重定向兜底，直接放行所有页面渲染。
   const __h = await headers();
-  let __path = __h.get('x-pathname') || __h.get('x-invoke-path') || '';
-  if (!__path) {
-    const __ref = __h.get('referer') || '';
-    try { if (__ref) __path = new URL(__ref).pathname; } catch {}
-  }
-  if (!__path) __path = '/';
-
-  const __skipPaths = ${pageSkipPaths};
-  if (!__skipPaths.some((p) => __path.startsWith(p))) {
-    const __cookieStore = await cookies();
-    const __authCookie = __cookieStore.get('user_auth') || __cookieStore.get('auth');
-    if (!__authCookie) {
-      const __search = __h.get('x-search') || '';
-      redirect('/login?redirect=' + encodeURIComponent(__path + __search));
-    }
-  }
+  void __h;
 `;
 
   const insertPos = idx + cookiesCall.length;
